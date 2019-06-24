@@ -31,23 +31,6 @@ requestCurrentUser(function (data) {
             })
         });
 
-        $(function () {
-            $('[data-toggle="popover"]').popover()
-        })
-
-        $('#navLikeContainer').attr('data-content', `
-            <div class="container-fluid" width='500'>
-            <div class="row">
-                <div class="col">
-                    Test
-                </div>
-                <div class="col">
-                    Test
-                </div>
-            </div>
-            </div>
-        `);
-
         $.ajax({
             url: "accounts/get_latest_users/",
             type: "GET",
