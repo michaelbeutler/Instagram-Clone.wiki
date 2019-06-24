@@ -1,13 +1,24 @@
 Get current user: `requestCurrentUser(Callback);`
+* Returns a User Object
+
+
 
 Set current user: `setCurrentUser(User Object);`
 
+
+
 Create User Object from JSON: `generateUserFromJSON(JSON);`
+* Returns a User Object
+
 
 
 Request current feed for current user: `requestPostList(Callback);`
 
-Create Post Object from JSON: `generatePostsFromJSON(JSON, Callback);`
+
+
+Populates posts array from JSON: `generatePostsFromJSON(JSON, Callback);`
+* Populates the posts and users array
+
 
 ## Example
 
