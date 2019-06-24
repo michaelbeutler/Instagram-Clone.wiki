@@ -1,4 +1,5 @@
-## :rocket: Installation
+
+
 At first you have to clone the git reprository in your directory:
 ```
 git clone https://github.com/MichiBeutler/Instagram-Clone.git
