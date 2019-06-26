@@ -67,3 +67,90 @@ For more details visit the django documentation for secruity: [Show more](https:
 Django handles also this in case you want to have an input which shouldnt be touched by django you can use  `is_safe` so django wont parse this to a non script string.
 I used this for the password.
 
+## Register and Login
+Django implements by default a relative good user model but for this project i needed some special fields. So i created my own custom user modell and user manager.
+
+``` python
+class User(AbstractBaseUser, PermissionsMixin):
+    username = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(default='', unique=True)
+    email = models.EmailField(_('email address'), unique=True)
+    first_name = models.CharField(_('first name'), max_length=30, blank=True)
+    last_name = models.CharField(_('last name'), max_length=30, blank=True)
+    date_joined = models.DateTimeField(_('date joined'), auto_now_add=True)
+    is_active = models.BooleanField(_('active'), default=True)
+    is_staff = models.BooleanField(_('staff'), default=False)
+    avatar = models.ImageField(upload_to='avatars/', default='avatars/default.jpg', null=True, blank=True)
+    bio = models.TextField(max_length=100, blank=True)
+    bp = models.BooleanField(default=False)
+    fullname = models.CharField(max_length=30, blank=True)
+
+    objects = UserManager()
+
+    USERNAME_FIELD = 'username'
+    REQUIRED_FIELDS = ['email']
+
+    def getFollowers(self):
+        return self.followers.all()
+
+    def getFollowing(self):
+        return self.following.all()
+
+    def isAllowed(self, user):
+        following = False
+        for r in self.getFollowers():
+            if r.accepted and r.follower == user:
+                following = True
+            else:
+                following = False
+        if self.bp or following or self == user:
+            return True
+        else:
+            return False
+
+    def save(self, *args, **kwargs):
+        self.slug = slugify(self.username)
+        #self.set_password(self.password)
+        super(User, self).save(*args, **kwargs)
+
+    class Meta:
+        verbose_name = _('user')
+        verbose_name_plural = _('users')
+
+    def get_full_name(self):
+        return self.username
+
+    def get_short_name(self):
+        return self.username
+
+    def get_absolute_url(self):
+        return reverse("profile", kwargs={"slug": self.slug})
+```
+
+For the registration i could use a custom form and let it validate automaticly.
+
+``` python
+def register(request):
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            username = form.cleaned_data.get('username')
+            email = form.cleaned_data.get('email')
+            raw_password = form.cleaned_data.get('password1')
+            user = User(username=username, password=raw_password, email=email)
+            return redirect('home')
+    else:
+        form = CustomUserCreationForm()
+    return render(request, 'accounts/register.html', {'form': form})
+```
+
+``` python
+class CustomUserCreationForm(UserCreationForm):
+
+    class Meta(UserCreationForm):
+        model = User
+        fields = ('username', 'email')
+```
+
+For the login the same.
