@@ -1,1 +1,1 @@
-[Source](https://docs.djangoproject.com/en/2.2/topics/security/)
+[Djnago Documentation](https://docs.djangoproject.com/en/2.2/topics/security/)
